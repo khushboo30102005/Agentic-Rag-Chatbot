@@ -96,6 +96,19 @@ export class FollowUpSplitter {
   }
 }
 
+const NOT_FOUND =
+  /\b(?:could ?n[o'’]?t|can ?n?[o'’]?t|unable to|did ?n[o'’]t) find\b|\b(?:passages?|documents?|knowledge base)\b.*\b(?:do|does) ?n[o'’]t (?:contain|mention|include|provide)\b|\bno information\b/i;
+
+/**
+ * True when the model replied that the passages don't answer the question, so they shouldn't be
+ * listed as sources. An answer that cites anything, or only mentions a gap later on, keeps them.
+ */
+export function isNotFoundAnswer(content) {
+  if (/\[\d+\]/.test(content)) return false;
+  const [firstSentence] = content.trim().split(/(?<=[.!?])\s|\n/);
+  return NOT_FOUND.test(firstSentence);
+}
+
 function snippet(text, max = 260) {
   const t = text.replace(/\s+/g, " ").trim();
   return t.length > max ? `${t.slice(0, max).replace(/\s+\S*$/, "")}…` : t;

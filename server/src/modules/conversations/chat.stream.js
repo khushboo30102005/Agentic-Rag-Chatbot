@@ -1,6 +1,6 @@
 import { env } from "../../config/env.js";
 import { llm } from "../../providers/llm/index.js";
-import { prepareAnswer, FollowUpSplitter } from "../../rag/answer.js";
+import { prepareAnswer, FollowUpSplitter, isNotFoundAnswer } from "../../rag/answer.js";
 import { recordUsage } from "../usage/usage.service.js";
 import { loadHistory, saveAssistantMessage } from "./conversations.service.js";
 import { UpstreamError } from "../../lib/http.js";
@@ -102,11 +102,13 @@ export async function streamAnswer({ req, res, userId, conversation, userMessage
         outputTokens: final.usage.outputTokens,
       });
     }
+    // Retrieval can return passages that turn out not to answer the question; don't show those.
+    const notFound = isNotFoundAnswer(content);
     const message = await saveAssistantMessage(userId, conversation._id, {
       content: content || "I couldn't produce an answer from the retrieved passages.",
-      sources,
+      sources: notFound ? [] : sources,
       followUps,
-      grounded: true,
+      grounded: !notFound,
       model: final?.model ?? llm.model,
     });
     send("done", { message });
