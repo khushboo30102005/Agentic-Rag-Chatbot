@@ -29,9 +29,6 @@ export const SourceCitation = forwardRef(function SourceCitation({ index, source
             {where && <span className="shrink-0 font-normal text-ink-faint">· {where}</span>}
             <ArrowUpRight className="ml-auto size-3.5 shrink-0 text-ink-faint opacity-0 transition-opacity group-hover:opacity-100" />
           </span>
-          {source.snippet && (
-            <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-ink-muted">{source.snippet}</span>
-          )}
         </span>
       </button>
     </li>
